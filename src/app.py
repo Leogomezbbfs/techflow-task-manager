@@ -1,3 +1,4 @@
+"""Aplicação web Flask e definição das rotas CRUD do quadro Kanban TechFlow."""
 import os
 from flask import Flask, flash, redirect, render_template, request, url_for
 from src.database import (
@@ -11,6 +12,7 @@ from src.database import (
 
 
 def create_app(db_path="techflow.db"):
+    """Inicializa a instância da aplicação Flask, o banco SQLite e registra as rotas HTTP."""
     app = Flask(__name__)
     app.secret_key = os.environ.get("SECRET_KEY", "techflow-dev-secret-key")
     app.config["DB_PATH"] = db_path
@@ -19,11 +21,13 @@ def create_app(db_path="techflow.db"):
 
     @app.route("/", methods=["GET"])
     def index():
+        """Renderiza o quadro Kanban principal separando as tarefas nas colunas de status."""
         tasks = list_tasks(app.config["DB_PATH"])
         return render_template("index.html", tasks=tasks)
 
     @app.route("/create", methods=["POST"])
     def add_task():
+        """Processa o envio do formulário POST para cadastrar uma nova tarefa."""
         title = request.form.get("title", "")
         description = request.form.get("description", "")
         priority = request.form.get("priority", "Média")
@@ -38,6 +42,7 @@ def create_app(db_path="techflow.db"):
 
     @app.route("/tasks/<int:task_id>/status", methods=["POST"])
     def change_status(task_id):
+        """Move uma tarefa entre as colunas 'A Fazer', 'Em Andamento' e 'Concluída'."""
         new_status = request.form.get("status", "")
         try:
             if update_task_status(task_id, new_status, app.config["DB_PATH"]):
@@ -49,6 +54,7 @@ def create_app(db_path="techflow.db"):
 
     @app.route("/tasks/<int:task_id>/edit", methods=["POST"])
     def edit_task(task_id):
+        """Salva as alterações de título, descrição e prioridade de uma tarefa existente."""
         title = request.form.get("title", "")
         description = request.form.get("description", "")
         priority = request.form.get("priority", "Média")
@@ -65,6 +71,7 @@ def create_app(db_path="techflow.db"):
 
     @app.route("/tasks/<int:task_id>/delete", methods=["POST"])
     def remove_task(task_id):
+        """Exclui permanentemente uma tarefa do banco de dados a partir do seu ID."""
         if delete_task(task_id, app.config["DB_PATH"]):
             flash("Tarefa excluída com sucesso!", "success")
         else:

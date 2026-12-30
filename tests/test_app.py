@@ -1,3 +1,5 @@
+"""Suíte de testes automatizados (unitários e de integração) com Pytest."""
+
 import pytest
 from src.app import create_app
 from src.database import create_task, init_db, list_tasks, update_task_status
@@ -5,6 +7,7 @@ from src.database import create_task, init_db, list_tasks, update_task_status
 
 @pytest.fixture
 def client(tmp_path):
+    """Cria um cliente de teste Flask isolado com um banco SQLite temporário."""
     db_file = tmp_path / "test_techflow.db"
     app = create_app(db_path=str(db_file))
     app.config["TESTING"] = True
@@ -14,6 +17,7 @@ def client(tmp_path):
 
 
 def test_index_loads_and_creates_task(client):
+    """Verifica se a página inicial carrega e se o cadastro de tarefa persiste no banco."""
     test_client, db_path = client
 
     response = test_client.get("/")
@@ -35,6 +39,7 @@ def test_index_loads_and_creates_task(client):
 
 
 def test_create_task_rejects_empty_title(client):
+    """Garante que tarefas com título vazio ou apenas espaços sejam rejeitadas."""
     test_client, db_path = client
 
     response = test_client.post(
@@ -48,6 +53,7 @@ def test_create_task_rejects_empty_title(client):
 
 
 def test_update_status_edit_and_delete_task(client):
+    """Testa o fluxo completo de movimentação no Kanban, edição de dados e exclusão."""
     test_client, db_path = client
     task_id = create_task("Tarefa Inicial", "Desc", "Média", db_path=db_path)
 
@@ -78,6 +84,7 @@ def test_update_status_edit_and_delete_task(client):
 
 
 def test_invalid_status_raises_value_error(tmp_path):
+    """Valida se a camada de banco bloqueia status inválidos fora do padrão Kanban."""
     db_file = str(tmp_path / "unit_test.db")
     init_db(db_file)
     task_id = create_task("Teste Unitário", "", "Baixa", db_path=db_file)

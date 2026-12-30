@@ -1,14 +1,17 @@
+"""Camada de persistência SQLite para o sistema de gestão de tarefas da TechFlow Solutions."""
 import sqlite3
 from datetime import datetime
 
 
 def get_connection(db_path="techflow.db"):
+    """Abre uma conexão SQLite configurada para retornar linhas como dicionários."""
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     return conn
 
 
 def init_db(db_path="techflow.db"):
+    """Cria a tabela 'tasks' no banco de dados caso ainda não exista."""
     conn = get_connection(db_path)
     cursor = conn.cursor()
     cursor.execute("""
@@ -26,6 +29,7 @@ def init_db(db_path="techflow.db"):
 
 
 def create_task(title, description="", priority="Média", db_path="techflow.db"):
+    """Valida os dados obrigatórios e insere uma nova tarefa com status 'A Fazer'."""
     if not title or not title.strip():
         raise ValueError("O título da tarefa é obrigatório.")
 
@@ -46,6 +50,7 @@ def create_task(title, description="", priority="Média", db_path="techflow.db")
 
 
 def list_tasks(db_path="techflow.db"):
+    """Retorna todas as tarefas ordenadas por prioridade (Alta, Média, Baixa) e ID."""
     conn = get_connection(db_path)
     cursor = conn.cursor()
     cursor.execute("""
@@ -65,6 +70,7 @@ def list_tasks(db_path="techflow.db"):
 
 
 def update_task_status(task_id, new_status, db_path="techflow.db"):
+    """Atualiza a coluna Kanban (status) de uma tarefa existente após validar o valor."""
     valid_statuses = {"A Fazer", "Em Andamento", "Concluída"}
     if new_status not in valid_statuses:
         raise ValueError(f"Status inválido: {new_status}")
@@ -82,6 +88,7 @@ def update_task_status(task_id, new_status, db_path="techflow.db"):
 
 
 def update_task(task_id, title, description, priority, db_path="techflow.db"):
+    """Atualiza título, descrição e prioridade de uma tarefa existente."""
     if not title or not title.strip():
         raise ValueError("O título da tarefa é obrigatório.")
 
@@ -102,6 +109,7 @@ def update_task(task_id, title, description, priority, db_path="techflow.db"):
 
 
 def delete_task(task_id, db_path="techflow.db"):
+    """Remove permanentemente uma tarefa pelo seu identificador único."""
     conn = get_connection(db_path)
     cursor = conn.cursor()
     cursor.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
