@@ -24,7 +24,6 @@ def init_db(db_path="techflow.db"):
     conn.commit()
     conn.close()
 
-
 def create_task(title, description="", priority="Média", db_path="techflow.db"):
     if not title or not title.strip():
         raise ValueError("O título da tarefa é obrigatório.")
