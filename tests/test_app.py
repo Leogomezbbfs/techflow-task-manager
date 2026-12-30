@@ -91,3 +91,16 @@ def test_invalid_status_raises_value_error(tmp_path):
 
     with pytest.raises(ValueError):
         update_task_status(task_id, "Status Inexistente", db_path=db_file)
+
+
+def test_filter_by_priority_and_column_counter(client):
+    """Valida a mudança de escopo: filtro por prioridade e exibição de contadores por coluna."""
+    test_client, db_path = client
+    create_task("Tarefa Urgente", "Desc 1", "Alta", db_path=db_path)
+    create_task("Tarefa Rotina", "Desc 2", "Baixa", db_path=db_path)
+
+    response = test_client.get("/?priority=Alta")
+    assert response.status_code == 200
+    assert b"Tarefa Urgente" in response.data
+    assert b"Tarefa Rotina" not in response.data
+    assert b"A Fazer (1)" in response.data

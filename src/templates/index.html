@@ -56,22 +56,34 @@
         </form>
     </div>
 
-<div class="kanban">
-    {% for status_col in ["A Fazer", "Em Andamento", "Concluída"] %}
-    <div class="column">
-        <h2>{{ status_col }}</h2>
+    <div class="filter-bar" style="margin-bottom: 16px; display: flex; gap: 8px; align-items: center;">
+        <strong>Filtrar por prioridade:</strong>
+        {% for prio in ['Todas', 'Alta', 'Média', 'Baixa'] %}
+            <a href="{{ url_for('index', priority=prio) }}"
+               style="padding: 6px 12px; border-radius: 6px; text-decoration: none; font-weight: bold;
+                      background: {{ '#2563eb' if selected_priority == prio else '#e2e8f0' }};
+                      color: {{ '#ffffff' if selected_priority == prio else '#1e293b' }};">
+                {{ prio }}
+            </a>
+        {% endfor %}
+    </div>
 
-        {% for task in tasks if task.status == status_col %}
-        <div class="task-card">
-            <span class="badge {{ task.priority }}">{{ task.priority }}</span>
-            <h3>{{ task.title }}</h3>
-            {% if task.description %}
-                <p>{{ task.description }}</p>
-            {% endif %}
-            <small>Criada em: {{ task.created_at }}</small>
+    <div class="kanban">
+        {% for status_col in ["A Fazer", "Em Andamento", "Concluída"] %}
+        <div class="column">
+            <h2>{{ status_col }} ({{ counts[status_col] }})</h2>
 
-            <div class="actions"> 
-                <form action="{{ url_for('change_status', task_id=task.id) }}" method="POST">
+            {% for task in tasks if task.status == status_col %}
+            <div class="task-card">
+                <span class="badge {{ task.priority }}">{{ task.priority }}</span>
+                <h3>{{ task.title }}</h3>
+                {% if task.description %}
+                    <p>{{ task.description }}</p>
+                {% endif %}
+                <small>Criada em: {{ task.created_at }}</small>
+
+                <div class="actions"> 
+                    <form action="{{ url_for('change_status', task_id=task.id) }}" method="POST">
                         <select name="status" onchange="this.form.submit()">
                             <option value="A Fazer" {% if task.status == 'A Fazer' %}selected{% endif %}>A Fazer</option>
                             <option value="Em Andamento" {% if task.status == 'Em Andamento' %}selected{% endif %}>Em Andamento</option>
@@ -83,9 +95,10 @@
                         <button type="submit" class="btn-danger">Excluir</button>
                     </form>
                 </div>
-            <details>
-                <summary>Editar Tarefa</summary>
-                <form action="{{ url_for('edit_task', task_id=task.id) }}" method="POST" style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px;">
+
+                <details>
+                    <summary>Editar Tarefa</summary>
+                    <form action="{{ url_for('edit_task', task_id=task.id) }}" method="POST" style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px;">
                         <input type="text" name="title" value="{{ task.title }}" required>
                         <input type="text" name="description" value="{{ task.description }}">
                         <select name="priority">
@@ -96,7 +109,7 @@
                         <button type="submit" class="btn-secondary">Salvar Alterações</button>
                     </form>
                 </details>
-        </div>
+            </div>
             {% endfor %}
         </div>
         {% endfor %}

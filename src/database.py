@@ -49,21 +49,34 @@ def create_task(title, description="", priority="Média", db_path="techflow.db")
     return task_id
 
 
-def list_tasks(db_path="techflow.db"):
-    """Retorna todas as tarefas ordenadas por prioridade (Alta, Média, Baixa) e ID."""
+def list_tasks(db_path="techflow.db", priority_filter=None):
+    """Retorna as tarefas ordenadas por prioridade (Alta, Média, Baixa), com filtro opcional."""
     conn = get_connection(db_path)
     cursor = conn.cursor()
-    cursor.execute("""
-        SELECT * FROM tasks
-        ORDER BY
-            CASE priority
-                WHEN 'Alta' THEN 1
-                WHEN 'Média' THEN 2
-                WHEN 'Baixa' THEN 3
-                ELSE 4
-            END,
-            id DESC
-    """)
+
+    valid_priorities = {"Alta", "Média", "Baixa"}
+    if priority_filter in valid_priorities:
+        cursor.execute(
+            """
+            SELECT * FROM tasks
+            WHERE priority = ?
+            ORDER BY id DESC
+            """,
+            (priority_filter,),
+        )
+    else:
+        cursor.execute("""
+            SELECT * FROM tasks
+            ORDER BY
+                CASE priority
+                    WHEN 'Alta' THEN 1
+                    WHEN 'Média' THEN 2
+                    WHEN 'Baixa' THEN 3
+                    ELSE 4
+                END,
+                id DESC
+        """)
+
     tasks = [dict(row) for row in cursor.fetchall()]
     conn.close()
     return tasks

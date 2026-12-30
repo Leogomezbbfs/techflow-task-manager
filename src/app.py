@@ -21,9 +21,20 @@ def create_app(db_path="techflow.db"):
 
     @app.route("/", methods=["GET"])
     def index():
-        """Renderiza o quadro Kanban principal separando as tarefas nas colunas de status."""
-        tasks = list_tasks(app.config["DB_PATH"])
-        return render_template("index.html", tasks=tasks)
+        """Renderiza o quadro Kanban principal com filtro de prioridade e contadores por coluna."""
+        selected_priority = request.args.get("priority", "Todas")
+        tasks = list_tasks(app.config["DB_PATH"], priority_filter=selected_priority)
+        counts = {
+            "A Fazer": sum(1 for t in tasks if t["status"] == "A Fazer"),
+            "Em Andamento": sum(1 for t in tasks if t["status"] == "Em Andamento"),
+            "Concluída": sum(1 for t in tasks if t["status"] == "Concluída"),
+        }
+        return render_template(
+            "index.html",
+            tasks=tasks,
+            selected_priority=selected_priority,
+            counts=counts,
+        )
 
     @app.route("/create", methods=["POST"])
     def add_task():
