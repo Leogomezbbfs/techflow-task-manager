@@ -11,6 +11,8 @@ def client(tmp_path):
 
     with app.test_client() as test_client:
         yield test_client, str(db_file)
+
+
 def test_index_loads_and_creates_task(client):
     test_client, db_path = client
 
@@ -43,6 +45,7 @@ def test_create_task_rejects_empty_title(client):
     assert response.status_code == 200
     assert "O título da tarefa é obrigatório.".encode("utf-8") in response.data
     assert list_tasks(db_path) == []
+
 
 def test_update_status_edit_and_delete_task(client):
     test_client, db_path = client

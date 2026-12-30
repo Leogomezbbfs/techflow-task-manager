@@ -1,5 +1,5 @@
 import os
-from flask import Flask, flash, redirect, render_template, request, session, url_for
+from flask import Flask, flash, redirect, render_template, request, url_for
 from src.database import (
     create_task,
     delete_task,
@@ -8,6 +8,8 @@ from src.database import (
     update_task,
     update_task_status,
 )
+
+
 def create_app(db_path="techflow.db"):
     app = Flask(__name__)
     app.secret_key = os.environ.get("SECRET_KEY", "techflow-dev-secret-key")
@@ -22,9 +24,9 @@ def create_app(db_path="techflow.db"):
 
     @app.route("/create", methods=["POST"])
     def add_task():
-        title = request.form.get("title","")
-        description = request.form.get("description","")
-        priority = request.form.get("priority","Média")
+        title = request.form.get("title", "")
+        description = request.form.get("description", "")
+        priority = request.form.get("priority", "Média")
 
         try:
             create_task(title, description, priority, app.config["DB_PATH"])
@@ -60,6 +62,7 @@ def create_app(db_path="techflow.db"):
             flash(str(err), "error")
 
         return redirect(url_for("index"))
+
     @app.route("/tasks/<int:task_id>/delete", methods=["POST"])
     def remove_task(task_id):
         if delete_task(task_id, app.config["DB_PATH"]):
@@ -69,6 +72,8 @@ def create_app(db_path="techflow.db"):
 
         return redirect(url_for("index"))
     return app
+
+
 app = create_app()
 
 if __name__ == "__main__":
